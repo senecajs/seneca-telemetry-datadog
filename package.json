@@ -18,13 +18,11 @@
   },
   "devDependencies": {
     "dd-trace": "^6.26.0",
-    "jest": "28.1.3",
     "seneca": "^4.0.0"
   },
   "scripts": {
-    "test": "jest --coverage",
-    "test-some": "jest -t",
-    "test-watch": "jest --coverage --watchAll"
+    "test": "node --test --test-timeout=11111 --experimental-test-coverage --test-coverage-include=\"src/**\" \"test/*.test.js\"",
+    "test-some": "node --test --test-timeout=11111 --test-name-pattern=\"$TEST_PATTERN\" \"test/*.test.js\""
   },
   "files": [
     "src/**/*.js",

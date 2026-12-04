@@ -1,3 +1,6 @@
+const { describe, test } = require('node:test')
+const assert = require('node:assert/strict')
+
 const ChildProcess = require('node:child_process')
 const Path = require('node:path')
 
@@ -69,7 +72,7 @@ describe('telemetry-datadog', () => {
       .test()
       .use(TelemetryDatadog, { getTracer: () => tracer })
     await seneca.ready()
-    expect(seneca.has_plugin('telemetry_datadog')).toBe(true)
+    assert.equal(seneca.has_plugin('telemetry_datadog'), true)
   })
 
 
@@ -79,20 +82,20 @@ describe('telemetry-datadog', () => {
     await seneca.ready()
     const start = tracer.spans.length
 
-    expect(await seneca.post('a:1', { x: 1 })).toEqual({ x: 2 })
-    expect(await seneca.post('d:1', { y: 3 })).toEqual({ y: 3 })
+    assert.deepEqual(await seneca.post('a:1', { x: 1 }), { x: 2 })
+    assert.deepEqual(await seneca.post('d:1', { y: 3 }), { y: 3 })
 
     const spans = tracer.spans.slice(start)
-    expect(spans.map((s) => s.name)).toEqual(['a:1', 'd:1'])
-    expect({ ...spans[0].tags.pattern }).toEqual({ a: 1 })
-    expect({ ...spans[1].tags.pattern }).toEqual({ d: 1 })
+    assert.deepEqual(spans.map((s) => s.name), ['a:1', 'd:1'])
+    assert.deepEqual({ ...spans[0].tags.pattern }, { a: 1 })
+    assert.deepEqual({ ...spans[1].tags.pattern }, { d: 1 })
 
     // Each span ends once, without an error. The plugin passes the first
     // argument of the reply to done(), which is the result when the action
     // replies with reply(result). dd-trace records only an Error.
     spans.forEach((s) => {
-      expect(s.done.length).toEqual(1)
-      expect(s.done[0] instanceof Error).toBe(false)
+      assert.equal(s.done.length, 1)
+      assert.equal(s.done[0] instanceof Error, false)
     })
   })
 
@@ -103,12 +106,12 @@ describe('telemetry-datadog', () => {
     await seneca.ready()
     const start = tracer.spans.length
 
-    expect(await seneca.post('b:1', { x: 1 })).toEqual({ x: 4 })
-    expect(await seneca.post('e:1', {})).toEqual({ e: 2 })
+    assert.deepEqual(await seneca.post('b:1', { x: 1 }), { x: 4 })
+    assert.deepEqual(await seneca.post('e:1', {}), { e: 2 })
 
     const spans = tracer.spans.slice(start)
-    expect(spans.map((s) => s.name)).toEqual(['b:1', 'a:1', 'e:1', 'e:1'])
-    spans.forEach((s) => expect(s.done.length).toEqual(1))
+    assert.deepEqual(spans.map((s) => s.name), ['b:1', 'a:1', 'e:1', 'e:1'])
+    spans.forEach((s) => assert.equal(s.done.length, 1))
   })
 
 
@@ -118,12 +121,12 @@ describe('telemetry-datadog', () => {
     await seneca.ready()
     const start = tracer.spans.length
 
-    await expect(seneca.post('c:1', {})).rejects.toThrow('BAD')
+    await assert.rejects(seneca.post('c:1', {}), { message: /BAD/ })
 
     const spans = tracer.spans.slice(start)
-    expect(spans.map((s) => s.name)).toEqual(['c:1'])
-    expect(spans[0].done.length).toEqual(1)
-    expect(spans[0].done[0].message).toEqual('BAD')
+    assert.deepEqual(spans.map((s) => s.name), ['c:1'])
+    assert.equal(spans[0].done.length, 1)
+    assert.equal(spans[0].done[0].message, 'BAD')
   })
 
 
@@ -133,9 +136,9 @@ describe('telemetry-datadog', () => {
     await seneca.ready()
     const start = tracer.spans.length
 
-    await expect(seneca.post('not:found', {}))
-      .rejects.toMatchObject({ code: 'act_not_found' })
-    expect(tracer.spans.length).toEqual(start)
+    await assert.rejects(seneca.post('not:found', {}),
+      { code: 'act_not_found' })
+    assert.equal(tracer.spans.length, start)
   })
 
 
@@ -145,7 +148,7 @@ describe('telemetry-datadog', () => {
       .test((err) => errs.push(err), 'silent')
     seneca.use(TelemetryDatadog, { getTracer: 'not-a-function' })
     await seneca.ready()
-    expect(errs.map((err) => err.code)).toEqual(['plugin_define_failed'])
+    assert.deepEqual(errs.map((err) => err.code), ['plugin_define_failed'])
   })
 
 
@@ -154,8 +157,8 @@ describe('telemetry-datadog', () => {
   test('default-tracer', async () => {
     const seneca = makeSeneca()
     await seneca.ready()
-    expect(await seneca.post('b:1', { x: 1 })).toEqual({ x: 4 })
-    await expect(seneca.post('c:1', {})).rejects.toThrow('BAD')
+    assert.deepEqual(await seneca.post('b:1', { x: 1 }), { x: 4 })
+    await assert.rejects(seneca.post('c:1', {}), { message: /BAD/ })
   })
 
 
@@ -192,18 +195,18 @@ describe('telemetry-datadog', () => {
     const b1 = byName('b:1')
     const c1 = byName('c:1')
 
-    expect(a1.length).toEqual(1)
-    expect(b1.length).toEqual(1)
-    expect(c1.length).toEqual(1)
+    assert.equal(a1.length, 1)
+    assert.equal(b1.length, 1)
+    assert.equal(c1.length, 1)
 
-    expect(a1[0].resource).toEqual('a:1')
-    expect(a1[0].service).toEqual('telemetry-datadog-test')
-    expect(a1[0].error).toEqual(0)
-    expect(a1[0].metrics['pattern.a']).toEqual(1)
-    expect(b1[0].error).toEqual(0)
+    assert.equal(a1[0].resource, 'a:1')
+    assert.equal(a1[0].service, 'telemetry-datadog-test')
+    assert.equal(a1[0].error, 0)
+    assert.equal(a1[0].metrics['pattern.a'], 1)
+    assert.equal(b1[0].error, 0)
 
-    expect(c1[0].error).toEqual(1)
-    expect(c1[0].meta['error.message']).toEqual('BAD')
+    assert.equal(c1[0].error, 1)
+    assert.equal(c1[0].meta['error.message'], 'BAD')
   })
 
 })
