@@ -75,9 +75,16 @@ The [Senecajs org](https://github.com/senecajs/) encourages open participation. 
 
 ### Running tests
 
+The tests run on the Node.js test runner (`node:test`) with
+`node:assert/strict`, on Node.js 24 or later (`.nvmrc` selects 24):
+
 ```sh
-npm run test
+npm install
+npm test
 ```
+
+`npm test` prints a coverage report of `src/`. Run the tests whose
+names match a pattern with `TEST_PATTERN='error' npm run test-some`.
 
 ## Background
 

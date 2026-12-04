@@ -23,3 +23,10 @@ First entry of this change log. Earlier versions are on npm and in the git histo
   tested on Seneca 4.
 * `package-lock.json` is no longer committed. `publishConfig` sets
   public access, and the package includes `CHANGES.md`.
+* Tests run on the Node.js test runner (`node:test`) with
+  `node:assert/strict` instead of jest 28. The 8 tests are the same.
+  `toEqual` is `equal` or `deepEqual`, and a rejected call is checked
+  with `assert.rejects`. `npm test` prints a coverage report of `src/`,
+  as jest did, with no threshold. jest, `jest.config.js` and the
+  `test-watch` script are removed. The repository has an `.nvmrc` that
+  selects Node.js 24.
